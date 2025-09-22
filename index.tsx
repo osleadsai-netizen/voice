@@ -32,6 +32,34 @@ export class GdmLiveAudio extends LitElement {
   private sources = new Set<AudioBufferSourceNode>();
 
   static styles = css`
+    .back-button {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: white;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      outline: none;
+      transition: background 0.2s;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
     #status {
       position: absolute;
       bottom: 5vh;
@@ -114,9 +142,8 @@ export class GdmLiveAudio extends LitElement {
   private async initClient() {
     this.initAudio();
 
-    // Fix: Use `process.env.API_KEY` for the API key as per coding guidelines.
     this.client = new GoogleGenAI({
-      apiKey: process.env.API_KEY,
+      apiKey: process.env.GEMINI_API_KEY,
     });
 
     this.outputNode.connect(this.outputAudioContext.destination);
@@ -184,7 +211,6 @@ export class GdmLiveAudio extends LitElement {
             voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Orus'}},
             // languageCode: 'en-GB'
           },
-          thinkingConfig: {thinkingBudget: 0},
         },
       });
     } catch (e) {
@@ -280,9 +306,20 @@ export class GdmLiveAudio extends LitElement {
     this.updateStatus('Session cleared.');
   }
 
+  private goBack() {
+    window.location.href = 'https://osleads.ai/';
+  }
+
   render() {
     return html`
       <div>
+        <button class="back-button" @click=${this.goBack} aria-label="Go back to OSLeads">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor">
+            <path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/>
+          </svg>
+          Back to OSLeads
+        </button>
+
         <div class="controls">
           <div>
             <button
